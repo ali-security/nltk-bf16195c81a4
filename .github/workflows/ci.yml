@@ -206,7 +206,9 @@ jobs:
         run: ls -lR "${{ env.THIRD_PARTY_DIR }}" || echo "third-party dir not found"
 
       - name: Download third-party data on cache miss
-        if: steps.third-party-cache.outputs.cache-hit != 'true'
+        # Scoped runs (test-filter set) do not need the optional third-party
+        # tools; skip the ~1 GB download, as the other full-suite-only steps do.
+        if: ${{ steps.third-party-cache.outputs.cache-hit != 'true' && inputs.test-filter == '' }}
         shell: bash
         run: |
           chmod +x ./tools/github_actions/third-party.sh
